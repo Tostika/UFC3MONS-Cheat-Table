@@ -180,7 +180,9 @@ alloc(newmem,$100,"ufc3-launcher-l1.exe"+17F827B)
 label(returnhere)
 label(notAttr)
 label(attrAnchor)
+label(attrAll)
 registersymbol(attrAnchor)
+registersymbol(attrAll)
 
 newmem:
   pushfq
@@ -205,6 +207,9 @@ notAttr:
 attrAnchor:
   dq 0
 
+attrAll:
+  db 00
+
 "ufc3-launcher-l1.exe"+17F827B:
   jmp newmem
   nop 2
@@ -217,8 +222,19 @@ attrClampTimer.Interval = 250
 attrClampTimer.OnTimer = function(t)
   local a = getAddressSafe("attrAnchor")
   if a == nil then return end
+  local all = getAddressSafe("attrAll")
   local base = readQword(a)
-  if base == nil or base == 0 then return end
+  if base == nil or base == 0 then
+    if all ~= nil then writeBytes(all, 0) end
+    return
+  end
+  if all ~= nil then
+    local v = readBytes(all, 1)
+    if v ~= nil and v ~= 0 then
+      for i = 0, 21 do writeBytes(base + i, v) end
+      writeBytes(all, 0)
+    end
+  end
   for i = 0, 21 do
     local v = readBytes(base + i, 1)
     if v == 0 then writeBytes(base + i, 1) end
@@ -236,12 +252,13 @@ end
 "ufc3-launcher-l1.exe"+17F827B:
   db 0F B6 04 10 48 89 01
 unregistersymbol(attrAnchor)
+unregistersymbol(attrAll)
 dealloc(newmem)
 ]]></AssemblerScript>
       <CheatEntries>
         <CheatEntry>
           <ID>47</ID>
-          <Description>"Notes: open the Attributes menu in game and scroll once so the values show. Values go from 1 to 255, anything below 1 is set back to 1."</Description>
+          <Description>"Notes: open the Attributes menu in game and scroll once so the values show. Values go from 1 to 255, anything below 1 is set back to 1. Set All Attributes applies the value you type to every attribute, then goes back to 0."</Description>
           <GroupHeader>1</GroupHeader>
         </CheatEntry>
         <CheatEntry>
@@ -275,6 +292,13 @@ end
 
 [DISABLE]
 ]]></AssemblerScript>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>49</ID>
+          <Description>"Set All Attributes (type a value from 1 to 255)"</Description>
+          <ShowAsSigned>0</ShowAsSigned>
+          <VariableType>Byte</VariableType>
+          <Address>attrAll</Address>
         </CheatEntry>
         <CheatEntry>
           <ID>12</ID>
